@@ -1,0 +1,108 @@
+# Hard constraints and scheduling rules for NYC apartment search.
+# Edit this file directly or email criteria updates to the agent.
+configured: true
+timezone: America/New_York
+
+budget:
+  min_monthly: 4000
+  max_monthly: 5500
+  # Net effective rent is OK; still confirm gross rent with brokers to avoid renewal surprises.
+  basis: effective
+  # Allow a small stretch buffer to surface strong listings flagged as slightly over budget.
+  stretch_percent: 5
+  # Prefer no-fee (boosted in scoring), though broker-fee units up to 15% are still considered.
+  no_fee_only: false
+
+size:
+  min_beds: 1
+  max_beds: 1
+  min_baths: 1.0
+  min_sqft: 0
+
+location:
+  # Strictest constraint: walking distance to US-NYC-9TH (76 9th Ave, Chelsea).
+  strict_neighborhood_only: true
+  boroughs:
+    - Manhattan
+  neighborhoods:
+    - Chelsea
+    - West Village
+    - Greenwich Village
+    - Flatiron
+    - Union Square
+    - Hudson Square
+    - SoHo
+    - Tribeca
+  excluded_neighborhoods: []
+  commute_anchor: "76 9th Ave, New York, NY 10011 (US-NYC-9TH)"
+  commute_mode: walking
+  max_commute_minutes: 25
+
+timing:
+  earliest_move_in: "2027-02-01"
+  latest_move_in: "2027-04-01"
+  lease_months_min: 12
+  lease_months_max: 24
+
+pets:
+  has_dog: false
+  has_cat: false
+  pet_friendly_required: false
+
+# Preferred windows when the agent proposes apartment viewings (local timezone).
+viewing_windows:
+  weekdays:
+    - start: "08:30"
+      end: "10:00"
+    - start: "17:30"
+      end: "19:30"
+  weekends:
+    - start: "10:00"
+      end: "17:00"
+  duration_minutes: 30
+  transit_buffer_minutes: 30
+  max_viewings_per_day: 4
+  lookahead_days: 7
+
+# Soft-preference keyword scoring weights used alongside LLM reasoning.
+scoring:
+  must_haves:
+    - dishwasher
+    - laundry in building
+    - natural light
+  nice_to_haves:
+    in-unit laundry: 12
+    elevator: 8
+    doorman: 6
+    quiet: 7
+    outdoor space: 6
+    balcony: 6
+    roof deck: 4
+    central air: 8
+    hardwood: 3
+    renovated: 5
+    no fee: 10
+    rent stabilized: 12
+  dealbreakers:
+    - short term only
+    - sublet only
+    - walk-up above 4th floor
+    - 5th floor walk-up
+    - 6th floor walk-up
+    - broker fee over 15%
+    - flex wall
+    - flex 1
+  # Target number of top qualifying candidates with open visitation availability to identify.
+  top_candidates: 5
+  # Minimum score threshold for a listing to qualify as a candidate for outreach/clarification.
+  auto_queue_threshold: 70
+  # Building-health risk thresholds (NYC Open Data).
+  max_open_class_c_violations_warn: 2
+  max_311_noise_12m_warn: 10
+
+# Automatic Gemini semantic compaction thresholds for memory/learnings.md and feedback_signals.yaml.
+# Triggers when stored entries exceed entry_threshold (and grew since last compaction)
+# or after every Nth feedback ingestion from review replies or `remember` commands.
+memory:
+  auto_semantic_compact_entry_threshold: 15
+  auto_semantic_compact_interval: 5

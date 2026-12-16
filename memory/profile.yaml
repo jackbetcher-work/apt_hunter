@@ -1,0 +1,63 @@
+# Non-sensitive renter profile and application-packet readiness tracker.
+# WARNING: Never store SSNs, bank account numbers, routing numbers, passwords,
+# or sensitive financial PDFs in this file or repository.
+configured: true
+
+applicant:
+  full_name: "Jack Betcher"
+  first_name: "Jack"
+  # Your personal email: receives Top-N review emails, calendar invites, and is the sole authorized command sender.
+  email: "jack.betcher@gmail.com"
+  # Left blank to omit phone number from outbound broker drafts.
+  phone: ""
+  occupants: 1
+  # Non-sensitive high-level readiness signals commonly requested in NYC initial inquiries.
+  meets_40x_rent: true
+  credit_tier: "excellent (750+)"
+  needs_guarantor: false
+  employment_status: "full-time employed"
+  move_in_flexibility: "flexible between Feb 1 and Apr 1, 2027"
+  target_move_in: "2027-02-01"
+  # Standard non-sensitive pitch included in initial outreach emails.
+  intro_blurb: "Single occupant, no pets, full-time employed, strong credit (750+), meets the 40x income requirement, and ready to move quickly for a move-in between February 1 and April 1, 2027."
+
+agent:
+  # Dedicated Gmail address provisioned for the bot (can also be overridden via AGENT_EMAIL in .env).
+  # Brokers reply here; saved-search alerts flow here; any email from applicant.email is treated as a command.
+  email: ""
+  # Owner's personal Google Calendar ID shared read-only with the bot for conflict-free tour slot checks.
+  # Leave blank to default to applicant.email when agent.email is set.
+  owner_calendar_id: "jack.betcher@gmail.com"
+
+# Standard NYC apartment application packet checklist.
+# Track readiness status (`ready`, `in_progress`, `missing`) and optional local folder note.
+# The agent NEVER attaches or sends these files automatically.
+application_documents:
+  - key: government_id
+    label: "Government-issued photo ID (driver's license or passport)"
+    status: missing
+    notes: ""
+  - key: employment_letter
+    label: "Letter of employment (title, start date, base salary, on letterhead)"
+    status: missing
+    notes: ""
+  - key: pay_stubs
+    label: "2 to 3 most recent pay stubs"
+    status: missing
+    notes: ""
+  - key: tax_returns
+    label: "Most recent 2 years of federal tax returns (1040, first 2 pages) or W-2s"
+    status: missing
+    notes: ""
+  - key: bank_statements
+    label: "2 to 3 most recent bank statements (all pages, showing liquid reserves)"
+    status: missing
+    notes: ""
+  - key: landlord_reference
+    label: "Current landlord reference letter & contact info"
+    status: missing
+    notes: ""
+  - key: cpa_or_bonus_letter
+    label: "Optional: equity/bonus verification letter or CPA letter"
+    status: missing
+    notes: ""
