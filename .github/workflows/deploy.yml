@@ -47,21 +47,26 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Validate GCP authentication secrets
+      - name: Check GCP authentication secrets
         id: gcp-auth-check
         env:
           HAS_WIF: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER != '' && secrets.GCP_SERVICE_ACCOUNT != '' }}
           HAS_KEY: ${{ secrets.GCP_SA_KEY != '' }}
         run: |
           if [[ "${HAS_WIF}" != "true" && "${HAS_KEY}" != "true" ]]; then
-            echo "Error: Configure either GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT (recommended) or GCP_SA_KEY in GitHub Repository Secrets." >&2
-            exit 1
+            echo "::notice::Skipping Cloud Run deploy: neither GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT nor GCP_SA_KEY is configured in GitHub Repository Secrets. Deploy locally with ./deploy/deploy_cloud_run.sh or configure GCP secrets to enable automated CD."
+            echo "should_deploy=false" >> "${GITHUB_OUTPUT}"
+            echo "use_wif=false" >> "${GITHUB_OUTPUT}"
+            echo "use_key=false" >> "${GITHUB_OUTPUT}"
+            exit 0
           fi
+          echo "should_deploy=true" >> "${GITHUB_OUTPUT}"
           echo "use_wif=${HAS_WIF}" >> "${GITHUB_OUTPUT}"
           echo "use_key=${HAS_KEY}" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout repository
+        if: steps.gcp-auth-check.outputs.should_deploy == 'true'
+        uses: actions/checkout@v4
 
       - name: Authenticate to Google Cloud (Workload Identity Federation)
         if: steps.gcp-auth-check.outputs.use_wif == 'true'
@@ -77,9 +82,11 @@ jobs:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
 
       - name: Set up gcloud CLI
+        if: steps.gcp-auth-check.outputs.should_deploy == 'true'
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Materialize optional bootstrap OAuth secrets
+        if: steps.gcp-auth-check.outputs.should_deploy == 'true'
         env:
           GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
           GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
@@ -95,6 +102,7 @@ jobs:
           fi
 
       - name: Deploy Cloud Run service, Model Armor, and Cloud Scheduler
+        if: steps.gcp-auth-check.outputs.should_deploy == 'true'
         env:
           PROJECT_ID: ${{ vars.GCP_PROJECT_ID || 'betcherdev-sandbox-125478' }}
           REGION: ${{ vars.GCP_REGION || 'us-east1' }}
@@ -113,5 +121,5 @@ jobs:
           ./deploy/deploy_cloud_run.sh
 
       - name: Clean up temporary credential files
-        if: always()
+        if: always() && steps.gcp-auth-check.outputs.should_deploy == 'true'
         run: rm -f credentials.json data/google_token.json
